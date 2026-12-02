@@ -6,12 +6,12 @@ File ini diisi dan di-*push* oleh **Laptop 1** pada Langkah 0 sebelum eksperimen
 
 | Parameter | Nilai | Keterangan |
 |---|---|---|
-| `IP_LAPTOP_1` | `<ISI_IP_LAPTOP_1>` | Alamat IP lokal Laptop 1 (contoh: `192.168.1.11`) |
+| `IP_LAPTOP_1` | `10.19.165.207` | Alamat IP lokal Laptop 1 (contoh: `192.168.1.11`) |
 | Port HTTP (`front_door`) | `7501` | Endpoint `/predict`, `/stats`, `/stats/reset`, `/config` |
 | Port ZMQ Task (`PUSH bind`) | `7510` | `front_door` mengirim batch ke semua worker |
 | Port ZMQ Result (`PULL bind`) | `7511` | Semua worker mengirim hasil kembali ke `front_door` |
-| Jenis Jaringan | `<LAN / Wi-Fi / Hotspot>` | Catat stabilitas koneksi saat pengujian |
-| Tanggal Uji | `<YYYY-MM-DD>` | Tanggal pelaksanaan eksperimen E1–E6 |
+| Jenis Jaringan | `Hotspot HP (Wi-Fi)` | Catat stabilitas koneksi saat pengujian |
+| Tanggal Uji | `2026-12-02` | Tanggal pelaksanaan eksperimen E1–E6 |
 
 ## Pemetaan Peran Anggota
 
