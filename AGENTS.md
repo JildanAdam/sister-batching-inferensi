@@ -6,6 +6,7 @@ Proyek kelompok 4 mahasiswa (4 laptop *peer-to-peer*, tenggat **8 Desember 2026 
 
 - Spesifikasi CLI, dependensi, & skema CSV: [`implementasi/README.md`](implementasi/README.md)
 - Jadwal, protokol eksperimen E1–E6, & rubrik laporan: [`laporan/rencana_eksekusi.md`](laporan/rencana_eksekusi.md)
+- Urutan eksekusi sinkron 4 laptop per E1–E6: [`roles/panduan_eksekusi_per_e.md`](roles/panduan_eksekusi_per_e.md)
 - Alamat IP Laptop 1 & daftar anggota aktif: [`roles/config_jaringan.md`](roles/config_jaringan.md)
 
 ## Gerbang Pemilihan Peran (*Role Gate*)
