@@ -1,0 +1,6 @@
+timestamp,suite,scenario_id,tag,batch_size,batch_timeout_ms,n_requests,concurrency,repeats,throughput_mean_rps,throughput_std_rps,p50_mean_ms,p50_std_ms,p95_mean_ms,p95_std_ms,p99_mean_ms,p99_std_ms,error_rate_mean_pct,avg_batch_size_mean,retries_total
+2026-12-02 17:26:46,e6,e6_kill_w2_noretry,kill_w2_noretry,8,30.0,1500,20,1,73.864,0.000,238.55,0.00,331.57,0.00,383.79,0.00,0.47,6.098,0
+2026-12-02 17:34:19,e6,e6_kill_all_workers,kill_all_workers,8,30.0,1500,20,1,67.884,0.000,214.43,0.00,349.57,0.00,385.49,0.00,0.80,6.122,0
+2026-12-02 17:37:16,e6,e6_kill_frontdoor,kill_frontdoor,8,30.0,1500,20,1,14.837,0.000,206.12,0.00,345.98,0.00,2391.67,0.00,34.53,6.318,0
+2026-12-02 17:42:01,e6,e6_straggler,straggler,8,30.0,1500,20,1,49.966,0.000,309.89,0.00,627.51,0.00,665.69,0.00,0.53,5.837,0
+2026-12-02 17:46:21,e6,e6_kill_w2_retry,kill_w2_retry,8,30.0,1500,20,1,70.831,0.000,281.73,0.00,468.73,0.00,524.74,0.00,0.00,5.747,1
