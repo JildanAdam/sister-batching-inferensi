@@ -40,6 +40,8 @@ Eksperimen E1 menguji variasi batas ukuran *batch* ($B \in \{1, 2, 4, 8, 16, 32\
 
 *(Bukti tangkapan layar Laptop 4: `screenshots/laptop4/e1_hasil_20261202_151822.png`; konfirmasi sisi worker pada `results/laptop2_w1/e1_w1.csv`: total `1.352` batch / `3.601` item terproses dengan rata-rata waktu eksekusi worker `63,11 ms` per batch.)*
 
+![Grafik E1: Throughput dan Latensi vs. Ukuran Batch](grafik/fig1_e1_batch_size.png)
+
 ---
 
 ## 5.3 Eksperimen E2: Efek Jendela *Timeout* pada Beban Rendah vs. Tinggi (1 *Worker*)
@@ -63,6 +65,8 @@ Eksperimen E2 mempertahankan $B=8$ dan memvariasikan jendela *timeout* ($\tau \i
 3. **Kesimpulan Titik Seimbang:** Untuk beban tinggi, **`B = 8, tau = 30 ms`** memberikan kombinasi *throughput* tinggi dan *tail latency* p99 terendah (`517,46 ms`). Sebaliknya, pada beban rendah, *timeout* statis yang besar merugikan, sehingga jendela ketat (`5–10 ms`) atau pengendali adaptif seperti AIMD pada Clipper [3] lebih ideal.
 
 *(Bukti tangkapan layar Laptop 4: `screenshots/laptop4/e2_1w-hasil_20261202_152425.png`; konfirmasi sisi worker pada `results/laptop2_w1/e2_w1.csv`: total `1.297` batch / `4.800` item terproses dengan rata-rata waktu eksekusi worker `81,52 ms` per batch.)*
+
+![Grafik E2: Throughput dan Latensi vs. Timeout pada Beban Rendah dan Tinggi](grafik/fig2_e2_timeout_beban.png)
 
 ---
 
@@ -93,6 +97,8 @@ Berdasarkan log CSV masing-masing *worker* (`results/laptop2_w1/`, `results/lapt
 2. **Pemerataan Beban:** Pada `3w_bs1` maupun `3w_bs8`, jumlah *batch* yang diterima `w1`, `w2`, dan `w3` hampir identik (~33% per *node*), memverifikasi bahwa ZeroMQ `PUSH`/`PULL` membagi beban secara adil tanpa *front_door* perlu memilih *worker* secara manual [7].
 3. **Titik Jenuh pada `3w_bs8`:** Pada `3w_bs8`, *throughput* (`82,96 req/s`) tidak melampaui `2w_bs8` (`85,58 req/s`), meski latensi p50 dan p99 tetap membaik (`189,03 ms` dan `368,90 ms`). Penyebabnya adalah *bottleneck* berpindah dari kapasitas komputasi *worker* ke titik tunggal `front_door` dan kontensi jaringan nirkabel Hotspot HP (ditambah ko-lokasi `w3` dan `bench_client` di Laptop 4 yang hanya memiliki 2 *core* CPU).
 
+![Grafik E3: Skalabilitas Multi-Worker dan Pemerataan Beban](grafik/fig3_e3_skalabilitas_load_balancing.png)
+
 ## 5.5 Eksperimen E4: Efek Rasio *Fixed Cost* terhadap *Per-Item Cost*
 
 Eksperimen E4 menguji pengaruh besarnya biaya tetap per *batch* (`fixed_cost_ms` $\in \{0, 5, 20, 50\}\text{ ms}$) dengan `per_item_cost_ms = 2 ms`, $B = 8$, $\tau = 30\text{ ms}$, `n_requests = 150`, dan `concurrency = 20` pada **1 *worker* (`w1`)**.
@@ -107,6 +113,8 @@ Eksperimen E4 menguji pengaruh besarnya biaya tetap per *batch* (`fixed_cost_ms`
 **Analisis Hasil E4:**
 1. **Sensitivitas terhadap *Fixed Cost*:** Kenaikan *fixed cost* dari `0 ms` ke `50 ms` menurunkan *throughput* dari `73,85` menjadi `35,66 req/s` dan menggandakan waktu eksekusi rata-rata di `w1` (`73,41` $\rightarrow$ `145,00 ms`). Namun, pada `fixed = 50 ms`, *batching* ($B=8$, rata-rata aktual `5,28`) tetap menjaga *throughput* di `35,66 req/s`—jauh lebih tinggi dibandingkan jika tanpa *batching* (di mana tiap item harus membayar penuh `50 + 2 = 52 ms`, membatasi *throughput* teoretis maksimal di bawah `~19 req/s`).
 2. **Efek Granularitas Timer OS pada `fixed = 5 ms` vs `20 ms`:** Nilai *throughput* dan *mean elapsed* pada `fixed = 5 ms` (`49,93 req/s`, `100,81 ms`) sangat berdekatan dengan `fixed = 20 ms` (`48,30 req/s`, `112,18 ms`). Hal ini disebabkan resolusi *timer* bawaan Windows (`time.sleep`) yang berada di kisaran `~15,6 ms`, sehingga tidur `5 ms` di *worker* secara efektif tertahan sekitar `~15 ms` sebelum *thread* kembali dijadwalkan.
+
+![Grafik E4: Pengaruh Fixed Cost terhadap Throughput dan Latensi](grafik/fig4_e4_fixed_cost.png)
 
 ## 5.6 Eksperimen E5: Beban Kerja Model ML Sungguhan (`sklearn-digits` & `sklearn-mlp`)
 
@@ -124,6 +132,8 @@ Eksperimen E5 memvalidasi efek *batching* pada beban kerja inferensi model *mach
 **Analisis Hasil E5:**
 1. **Amortisasi *Overhead* Nyata (bukan Sekadar `sleep`):** Dari log `w1`, rata-rata waktu eksekusi `.predict()` sangat singkat: **`0,535 ms`** per *batch* pada `sklearn-digits` dan **`0,794 ms`** per *batch* pada `sklearn-mlp`. Meskipun komputasi model di bawah 1 ms, *batching* dari $B=1$ ke $B=4$ tetap menaikkan *throughput* **1,80×** (`107,74 req/s`) dan memangkas p50 sebesar **50,5–51,4%**. Ini membuktikan bahwa pada model ML ringan terdistribusi, *batching* terutama mengamortisasi *fixed cost* serialisasi `pickle`, pemanggilan `ZMQ`, serta *overhead* pemanggilan *array* NumPy/BLAS [3], [4].
 2. **Mengapa `bs=4` Lebih Baik daripada `bs=16`:** Karena waktu komputasi *worker* sangat cepat (`< 1 ms`), memperbesar $B$ ke 16 justru memaksa `front_door` menunggu lebih lama (mendekati batas $\tau=30\text{ ms}$, dengan ukuran *batch* aktual `~7,2`), sehingga *throughput* turun ke `96,57–98,93 req/s` dan latensi ekor p99 memburuk. Oleh karena itu, model ringan berkecepatan tinggi paling optimal memakai ukuran *batch* kecil–menengah ($B=4$).
+
+![Grafik E5: Perbandingan Model ML Ringan sklearn-digits dan sklearn-mlp](grafik/fig5_e5_model_ml.png)
 
 ## 5.7 Eksperimen E6: Skenario Kegagalan Parsial (*Fault Injection*)
 
@@ -143,6 +153,8 @@ Eksperimen E6 menguji ketahanan sistem pada beban panjang (`n_requests = 1500`, 
 3. ***Single Point of Failure* pada E6c:** Mematikan `front_door` menyebabkan **518 permintaan gagal (34,53%)** dengan lonjakan p99 hingga **`2391,67 ms`**, membuktikan bahwa *front-end* tunggal dengan antrean *in-memory* merupakan titik kegagalan tunggal (*single point of failure*).
 4. ***Head-of-Line Blocking* pada *Straggler* (E6d):** Karena ZeroMQ `PUSH` mendistribusikan *batch* secara *round-robin* tanpa memeriksa beban *worker* [7], `w1` dan `w2` tetap menerima jumlah *batch* yang persis sama (**128 *batch* masing-masing**), meskipun `w2` rata-rata memakan `214,84 ms/batch` dibanding `w1` `115,86 ms/batch`. Akibatnya, *throughput* turun dari `~85,6 req/s` (E3 `2w_bs8`) menjadi **`49,97 req/s`** dan p99 melonjak ke **`665,69 ms`**.
 5. **Efektivitas *In-Flight Retry* + HWM pada E6e:** Mengaktifkan `--sndhwm 2 --immediate --retry-timeout-ms 1500 --max-retries 1` berhasil menekan tingkat kegagalan menjadi **0,00% (1500/1500 sukses, 0 *timeout*, 1 *retry*)**. *Batch* yang terputus di `w2` dikirim ulang ke `w1` setelah 1,5 detik, dengan konsekuensi latensi maksimum *batch* tersebut mencapai `1900,1 ms`.
+
+![Grafik E6: Perbandingan Skenario Kegagalan dan Time-Series E6a vs E6e](grafik/fig6_e6_fault_injection.png)
 
 ---
 
