@@ -1,0 +1,5 @@
+timestamp,suite,scenario_id,tag,batch_size,batch_timeout_ms,n_requests,concurrency,repeats,throughput_mean_rps,throughput_std_rps,p50_mean_ms,p50_std_ms,p95_mean_ms,p95_std_ms,p99_mean_ms,p99_std_ms,error_rate_mean_pct,avg_batch_size_mean,retries_total
+2026-12-02 16:48:25,e4,e4_fixed0_bs8_tau30,fixed0,8,30.0,150,20,3,73.849,1.351,256.81,15.63,321.62,10.54,349.02,38.35,0.00,6.167,0
+2026-12-02 16:49:10,e4,e4_fixed5_bs8_tau30,fixed5,8,30.0,150,20,3,49.933,5.539,364.31,3.54,441.13,38.95,693.80,447.04,0.00,5.869,0
+2026-12-02 16:50:18,e4,e4_fixed20_bs8_tau30,fixed20,8,30.0,150,20,3,48.297,2.835,395.45,26.99,490.64,7.81,506.53,11.84,0.00,5.698,0
+2026-12-02 16:51:11,e4,e4_fixed50_bs8_tau30,fixed50,8,30.0,150,20,3,35.656,1.666,544.30,21.48,595.92,24.19,641.82,25.75,0.00,5.280,0
