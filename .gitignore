@@ -1,0 +1,16 @@
+# Repositori praktikum dosen (nested git repo) & buku referensi besar
+code/
+*.pdf
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Editor & OS
+.vscode/
+.DS_Store
+Thumbs.db
